@@ -1,0 +1,21 @@
+{
+  "name": "edge_cases",
+  "description": "Edge case scenario: malformed timestamps, empty descriptions, duplicate IDs, out-of-order frames, unknown objects",
+  "frames": [
+    {"frame_id": 1, "timestamp": "08:00", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 100.0, "description": "Blue Ford F150 truck parked at main gate"},
+    {"frame_id": 2, "timestamp": "08:05", "zone": "", "altitude_m": 30.0, "battery_pct": 99.0, "description": "Person walking near entrance"},
+    {"frame_id": 3, "timestamp": "INVALID", "zone": "garage", "altitude_m": 30.0, "battery_pct": 98.0, "description": "No significant activity"},
+    {"frame_id": 4, "timestamp": "08:10", "zone": "garage", "altitude_m": 30.0, "battery_pct": 97.0, "description": ""},
+    {"frame_id": 5, "timestamp": "08:12", "zone": "backyard", "altitude_m": 30.0, "battery_pct": 96.0, "description": "Unknown object seen near backyard fence"},
+    {"frame_id": 2, "timestamp": "08:15", "zone": "perimeter", "altitude_m": 30.0, "battery_pct": 95.0, "description": "Duplicate frame ID test, truck at perimeter"},
+    {"frame_id": 6, "timestamp": "07:00", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 94.0, "description": "Out-of-order timestamp, person at gate"},
+    {"frame_id": 7, "timestamp": "08:20", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 93.0, "description": "No activity at main gate"},
+    {"frame_id": 8, "timestamp": "08:25", "zone": "garage", "altitude_m": 30.0, "battery_pct": 92.0, "description": "Unidentified object near garage door"},
+    {"frame_id": 9, "timestamp": "08:30", "zone": "unknown", "altitude_m": 30.0, "battery_pct": 91.0, "description": "Red car parked in unknown zone"},
+    {"frame_id": 10, "timestamp": "08:35", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 90.0, "description": "Person walking near main gate area"},
+    {"frame_id": 11, "timestamp": "08:40", "zone": "backyard", "altitude_m": 30.0, "battery_pct": 89.0, "description": "No significant objects detected"},
+    {"frame_id": 12, "timestamp": "25:70", "zone": "perimeter", "altitude_m": 30.0, "battery_pct": 88.0, "description": "Completely invalid timestamp test"},
+    {"frame_id": 13, "timestamp": "09:00", "zone": "restricted_area", "altitude_m": 30.0, "battery_pct": 87.0, "description": "Person with backpack in restricted area"},
+    {"frame_id": 14, "timestamp": "09:05", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 86.0, "description": ""}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "night_intrusion",
+  "description": "Night-time intrusion scenario with multiple security events",
+  "frames": [
+    {"frame_id": 1, "timestamp": "21:00", "zone": "perimeter", "altitude_m": 30.0, "battery_pct": 100.0, "description": "Evening perimeter check, all clear"},
+    {"frame_id": 2, "timestamp": "21:30", "zone": "backyard", "altitude_m": 30.0, "battery_pct": 99.0, "description": "No activity in backyard"},
+    {"frame_id": 3, "timestamp": "22:00", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 98.0, "description": "Night monitoring begins, main gate secured"},
+    {"frame_id": 4, "timestamp": "22:30", "zone": "perimeter", "altitude_m": 30.0, "battery_pct": 97.0, "description": "No activity at perimeter at night"},
+    {"frame_id": 5, "timestamp": "23:00", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 95.0, "description": "Person in dark clothing approaching main gate"},
+    {"frame_id": 6, "timestamp": "23:02", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 94.5, "description": "Person in dark clothing standing at main gate at night"},
+    {"frame_id": 7, "timestamp": "23:04", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 94.0, "description": "Person in dark clothing still at main gate, loitering"},
+    {"frame_id": 8, "timestamp": "23:06", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 93.5, "description": "Same person in dark clothing has not moved from main gate"},
+    {"frame_id": 9, "timestamp": "23:08", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 93.0, "description": "Person loitering at main gate for over 8 minutes, suspicious"},
+    {"frame_id": 10, "timestamp": "23:10", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 92.5, "description": "Person in dark clothing still loitering, possibly waiting for entry"},
+    {"frame_id": 11, "timestamp": "23:20", "zone": "restricted_area", "altitude_m": 28.0, "battery_pct": 91.0, "description": "Unknown individual climbing over fence into restricted area"},
+    {"frame_id": 12, "timestamp": "23:22", "zone": "restricted_area", "altitude_m": 28.0, "battery_pct": 90.5, "description": "Person in dark clothing in restricted area near server room"},
+    {"frame_id": 13, "timestamp": "23:25", "zone": "restricted_area", "altitude_m": 28.0, "battery_pct": 90.0, "description": "Unknown individual walking in restricted area"},
+    {"frame_id": 14, "timestamp": "23:30", "zone": "perimeter", "altitude_m": 30.0, "battery_pct": 89.0, "description": "Red car parked outside perimeter at night, engine running"},
+    {"frame_id": 15, "timestamp": "23:35", "zone": "perimeter", "altitude_m": 30.0, "battery_pct": 88.0, "description": "Red car still parked outside at night, suspicious"},
+    {"frame_id": 16, "timestamp": "23:50", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 86.0, "description": "Person running from restricted area toward main gate"},
+    {"frame_id": 17, "timestamp": "23:55", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 85.0, "description": "No activity at main gate, person departed"},
+    {"frame_id": 18, "timestamp": "00:01", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 84.0, "description": "Person loitering at main gate again at midnight"},
+    {"frame_id": 19, "timestamp": "00:03", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 83.5, "description": "Person standing at main gate, midnight, dark clothing"},
+    {"frame_id": 20, "timestamp": "00:05", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 83.0, "description": "Person at main gate at 00:05, still present"},
+    {"frame_id": 21, "timestamp": "00:07", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 82.5, "description": "Person in dark clothing standing at main gate"},
+    {"frame_id": 22, "timestamp": "00:09", "zone": "main_gate", "altitude_m": 30.0, "battery_pct": 82.0, "description": "Same individual still at main gate"},
+    {"frame_id": 23, "timestamp": "00:30", "zone": "perimeter", "altitude_m": 30.0, "battery_pct": 80.0, "description": "No significant activity, appears quiet"},
+    {"frame_id": 24, "timestamp": "01:00", "zone": "backyard", "altitude_m": 30.0, "battery_pct": 78.0, "description": "No movement detected in backyard"},
+    {"frame_id": 25, "timestamp": "02:00", "zone": "perimeter", "altitude_m": 30.0, "battery_pct": 70.0, "description": "Night perimeter clear, no activity"}
+  ]
+}

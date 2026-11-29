@@ -1,0 +1,25 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+log_cli = true
+log_cli_level = "WARNING"
+markers = [
+    "slow: mark test as slow (skipped unless --run-slow)",
+]
+
+[tool.coverage.run]
+source = ["src"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "drone-agent"
+version = "0.1.0"
+description = "Drone Security Analyst Agent - FlytBase Assignment"
+requires-python = ">=3.10"

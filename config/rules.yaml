@@ -1,0 +1,23 @@
+# Alert engine configuration
+night_hours:
+  start: 22   # 22:00
+  end: 6      # 06:00
+
+loitering:
+  consecutive_frames: 5     # trigger after N consecutive frames same person in same zone
+  time_minutes: 3           # or after M minutes
+  cooldown_minutes: 15      # don't re-alert within cooldown
+
+repeat_visitor:
+  min_visits: 2             # alert on 2nd+ visit same day
+
+unknown_vehicle_night: true
+
+restricted_zone_severity: HIGH  # HIGH or MEDIUM
+
+drone_safety:
+  low_altitude_m: 5         # below this -> SAFETY alert
+  low_battery_pct: 15       # below this -> SAFETY alert
+  gps_jump_meters: 500      # position jump beyond this -> SAFETY alert
+
+alert_cooldown_seconds: 60  # global default cooldown per rule per entity

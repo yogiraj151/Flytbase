@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drone Security Analyst Agent</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --high: #ef4444;
+      --med: #f59e0b;
+      --info: #3b82f6;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      padding: 18px 28px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: #0f172a;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    select, input, button {
+      background: #1e293b; color: var(--text); border: 1px solid #334155;
+      padding: 8px 12px; border-radius: 6px; font-size: 0.9rem;
+    }
+    button.primary { background: #0284c7; border-color: #0284c7; color: #fff; cursor: pointer; font-weight: 600; }
+    button.primary:hover { background: #0369a1; }
+    main { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 1.6rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
+    .tab {
+      background: transparent; border: none; color: var(--muted); padding: 10px 16px;
+      cursor: pointer; font-weight: 600; border-bottom: 2px solid transparent; border-radius: 0;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    .alert-item { border-left: 4px solid var(--info); padding: 10px 14px; background: #0f172a; border-radius: 6px; margin-bottom: 10px; }
+    .alert-HIGH, .alert-SAFETY { border-left-color: var(--high); }
+    .alert-MEDIUM { border-left-color: var(--med); }
+    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-right: 6px; background: #1e293b; }
+    .rec { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .msg { padding: 10px 14px; border-radius: 8px; max-width: 85%; white-space: pre-wrap; font-size: 0.9rem; }
+    .msg.user { align-self: flex-end; background: #0369a1; color: #fff; }
+    .msg.bot { align-self: flex-start; background: #1e293b; border: 1px solid #334155; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip { background: #1e293b; border: 1px solid #334155; color: var(--text); padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚁 Drone Security Analyst Agent</h1>
+    <div class="controls">
+      <select id="scenarioSelect">
+        <option value="day_scenario">Day Scenario (48 frames)</option>
+        <option value="night_intrusion">Night Intrusion (25 frames)</option>
+        <option value="edge_cases">Edge Cases (15 frames)</option>
+        <option value="synthetic_500">Synthetic (500 frames)</option>
+      </select>
+      <button class="primary" onclick="runPipeline()">▶ Run Pipeline</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Frames</div><div class="val" id="kFrames">-</div></div>
+      <div class="kpi"><div class="label">Events</div><div class="val" id="kEvents">-</div></div>
+      <div class="kpi"><div class="label">Alerts</div><div class="val" id="kAlerts">-</div></div>
+      <div class="kpi"><div class="label">Tracks</div><div class="val" id="kTracks">-</div></div>
+      <div class="kpi"><div class="label">Speed (FPS)</div><div class="val" id="kFps">-</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('alerts', this)">🚨 Alerts</button>
+      <button class="tab" onclick="switchTab('logs', this)">📋 Event Logs & Tracks</button>
+      <button class="tab" onclick="switchTab('search', this)">🔍 Frame Search</button>
+      <button class="tab" onclick="switchTab('summary', this)">📝 Summary</button>
+      <button class="tab" onclick="switchTab('chat', this)">💬 Agent Chat</button>
+    </div>
+
+    <section id="tab-alerts" class="panel active card"></section>
+    <section id="tab-logs" class="panel card"></section>
+
+    <section id="tab-search" class="panel card">
+      <div class="controls" style="margin-bottom:14px;">
+        <select id="searchMode">
+          <option value="semantic">Semantic Search</option>
+          <option value="object">By Object</option>
+          <option value="time">By Time Range</option>
+          <option value="hybrid">Hybrid Search</option>
+        </select>
+        <input id="searchQuery" type="text" placeholder="e.g. suspicious person near entrance" value="suspicious person near entrance" style="flex:1; min-width:220px;" />
+        <input id="searchObj" type="text" placeholder="Object (e.g. truck)" style="width:140px;" />
+        <input id="searchFrom" type="text" value="00:00" style="width:80px;" />
+        <input id="searchTo" type="text" value="06:00" style="width:80px;" />
+        <button class="primary" onclick="runSearch()">Search</button>
+      </div>
+      <div id="searchResults"></div>
+    </section>
+
+    <section id="tab-summary" class="panel card"></section>
+
+    <section id="tab-chat" class="panel card">
+      <div class="chips">
+        <span class="chip" onclick="askPreset('What objects were detected in the video?')">What objects were detected?</span>
+        <span class="chip" onclick="askPreset('How many times did the Ford F150 enter today?')">Ford F150 visit count?</span>
+        <span class="chip" onclick="askPreset('What were the most serious alerts?')">Most serious alerts?</span>
+        <span class="chip" onclick="askPreset('What actions should security take?')">Recommended actions?</span>
+      </div>
+      <div id="chatBox" class="chat-box"></div>
+      <div class="controls">
+        <input id="chatInput" type="text" placeholder="Ask a follow-up question..." style="flex:1;" onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="primary" onclick="sendChat()">Send</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function runPipeline() {
+      const scenario = document.getElementById('scenarioSelect').value;
+      const res = await fetch('/api/run', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({scenario, use_semantic: true})
+      });
+      const data = await res.json();
+      document.getElementById('kFrames').textContent = data.stats.total_frames;
+      document.getElementById('kEvents').textContent = data.stats.total_events;
+      document.getElementById('kAlerts').textContent = data.stats.total_alerts;
+      document.getElementById('kTracks').textContent = data.stats.unique_tracks;
+      document.getElementById('kFps').textContent = data.stats.fps;
+
+      // Alerts
+      const alertsEl = document.getElementById('tab-alerts');
+      alertsEl.innerHTML = data.alerts.length ? data.alerts.map(a => `
+        <div class="alert-item alert-${a.severity}">
+          <div><span class="badge">${a.severity}</span><strong>${a.message}</strong></div>
+          <div class="rec">→ ${a.recommendation}</div>
+        </div>`).join('') : '<p>No alerts raised.</p>';
+
+      // Logs + Tracks
+      const logsEl = document.getElementById('tab-logs');
+      const trackRows = data.tracks.map(t => `<tr><td>${t.track_id}</td><td>${t.name}</td><td>${t.visit_count}</td><td>${t.first_seen}–${t.last_seen}</td><td>${t.zones.join(', ')}</td></tr>`).join('');
+      const eventRows = data.events.slice(0, 60).map(e => `<tr><td>${e.frame_id}</td><td>${e.timestamp}</td><td>${e.zone}</td><td>${e.log_message}</td></tr>`).join('');
+      logsEl.innerHTML = `<h3>Tracked Identities</h3><table><thead><tr><th>ID</th><th>Object</th><th>Visits</th><th>Window</th><th>Zones</th></tr></thead><tbody>${trackRows}</tbody></table>
+        <h3 style="margin-top:20px;">Event Log</h3><table><thead><tr><th>Frame</th><th>Time</th><th>Zone</th><th>Event</th></tr></thead><tbody>${eventRows}</tbody></table>`;
+
+      // Summary
+      const sumEl = document.getElementById('tab-summary');
+      sumEl.innerHTML = `<h3>1-Sentence Summary</h3><p style="color:#38bdf8;font-weight:600;">${data.summary}</p>
+        <h3>Timeline</h3><ul>${data.timeline.map(t => `<li>${t}</li>`).join('')}</ul>`;
+    }
+
+    async function runSearch() {
+      const scenario = document.getElementById('scenarioSelect').value;
+      const mode = document.getElementById('searchMode').value;
+      const query = document.getElementById('searchQuery').value;
+      const obj_type = document.getElementById('searchObj').value || null;
+      const from_time = document.getElementById('searchFrom').value;
+      const to_time = document.getElementById('searchTo').value;
+      const res = await fetch('/api/search', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({scenario, mode, query, obj_type, from_time, to_time})
+      });
+      const data = await res.json();
+      const el = document.getElementById('searchResults');
+      if (!data.results.length) { el.innerHTML = '<p>No matching frames.</p>'; return; }
+      const cols = Object.keys(data.results[0]);
+      el.innerHTML = `<table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>${data.results.map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+
+    function askPreset(q) {
+      document.getElementById('chatInput').value = q;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+      const box = document.getElementById('chatBox');
+      box.innerHTML += `<div class="msg user">${msg}</div>`;
+      const scenario = document.getElementById('scenarioSelect').value;
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({scenario, message: msg})
+      });
+      const data = await res.json();
+      box.innerHTML += `<div class="msg bot">${data.reply}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    runPipeline();
+  </script>
+</body>
+</html>
