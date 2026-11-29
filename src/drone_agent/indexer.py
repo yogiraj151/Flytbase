@@ -154,11 +154,12 @@ class Indexer:
         results = indexer.semantic_search("suspicious person near gate")
     """
 
-    def __init__(self, use_semantic: bool = True) -> None:
+    def __init__(self, use_semantic: bool = True, prefer_sbert: bool = True) -> None:
         self._cfg = get_config()
         self._frame_map: dict[int, FrameRecord] = {}
         self._semantic: TFIDFIndex | SBERTIndex | None = None
         self._use_semantic = use_semantic
+        self._prefer_sbert = prefer_sbert
 
     def build(self, frames: list[FrameRecord]) -> None:
         """Build all indexes from a list of processed frames."""
@@ -168,7 +169,7 @@ class Indexer:
             return
 
         # Try SBERT first, fall back to TF-IDF
-        SentenceTransformer = _try_import_sbert()
+        SentenceTransformer = _try_import_sbert() if self._prefer_sbert else None
         if SentenceTransformer:
             try:
                 idx = SBERTIndex(self._cfg.embed_model)
@@ -240,6 +241,8 @@ class Indexer:
             texts = [f.description or "" for f in candidates]
             # Reuse the index's model for ranking
             if isinstance(self._semantic, SBERTIndex) and self._semantic._model:
+                import numpy as np
+
                 q_emb = self._semantic._model.encode([query])
                 c_emb = self._semantic._model.encode(texts, show_progress_bar=False)
                 norms = np.linalg.norm(c_emb, axis=1, keepdims=True) + 1e-9
@@ -253,22 +256,22 @@ class Indexer:
                     for f, s in pairs[:top_k]
                 ]
             elif isinstance(self._semantic, TFIDFIndex):
-                # Quick in-memory TF-IDF on candidates
-                from sklearn.feature_extraction.text import TfidfVectorizer
-                from sklearn.metrics.pairwise import cosine_similarity
-                try:
-                    vec = TfidfVectorizer(stop_words="english").fit(texts)
-                    mat = vec.transform(texts)
-                    q_vec = vec.transform([query])
-                    scores = cosine_similarity(q_vec, mat).flatten()
-                    pairs = sorted(zip(candidates, scores), key=lambda x: -x[1])
+                candidate_index = TFIDFIndex()
+                candidate_index.build(candidates)
+                candidate_map = {frame.frame_id: frame for frame in candidates}
+                pairs = candidate_index.search(query, top_k=top_k)
+                if pairs:
                     return [
-                        {"frame_id": f.frame_id, "timestamp": f.timestamp, "zone": f.zone,
-                         "description": f.description, "score": round(float(s), 4)}
-                        for f, s in pairs[:top_k]
+                        {
+                            "frame_id": frame.frame_id,
+                            "timestamp": frame.timestamp,
+                            "zone": frame.zone,
+                            "description": frame.description,
+                            "score": round(score, 4),
+                        }
+                        for frame_id, score in pairs
+                        if (frame := candidate_map.get(frame_id)) is not None
                     ]
-                except Exception:
-                    pass
 
         # Fallback: return candidates in time order
         candidates.sort(key=lambda f: f.timestamp)

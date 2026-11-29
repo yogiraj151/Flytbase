@@ -55,7 +55,11 @@ class ChatRequest(BaseModel):
     message: str
 
 
-def _execute_scenario(scenario_key: str, use_semantic: bool = True):
+def _execute_scenario(
+    scenario_key: str,
+    use_semantic: bool = True,
+    prefer_sbert: bool = False,
+):
     if scenario_key == "synthetic_500":
         scenario = generate_synthetic_scenario(num_frames=500, seed=42, inject_events=True)
     elif scenario_key in _SCENARIO_FILES:
@@ -66,7 +70,12 @@ def _execute_scenario(scenario_key: str, use_semantic: bool = True):
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
         db_path = Path(tmp.name)
 
-    pipeline = Pipeline(analyzer_mode="rule", use_semantic=use_semantic, db_path=db_path)
+    pipeline = Pipeline(
+        analyzer_mode="rule",
+        use_semantic=use_semantic,
+        db_path=db_path,
+        prefer_sbert=prefer_sbert,
+    )
     result = pipeline.run(scenario.frames)
     return scenario, result, pipeline, db_path
 
@@ -143,7 +152,9 @@ def run_pipeline(req: RunRequest):
 
 @app.post("/api/search")
 def search_frames(req: SearchRequest):
-    _, result, pipeline, db_path = _execute_scenario(req.scenario, True)
+    _, result, pipeline, db_path = _execute_scenario(
+        req.scenario, use_semantic=True, prefer_sbert=False
+    )
     try:
         if req.mode == "semantic":
             hits = result.searcher.semantic_search(req.query or "suspicious", top_k=req.top_k)
@@ -168,7 +179,9 @@ def search_frames(req: SearchRequest):
 
 @app.post("/api/chat")
 def chat_agent(req: ChatRequest):
-    _, result, pipeline, db_path = _execute_scenario(req.scenario, True)
+    _, result, pipeline, db_path = _execute_scenario(
+        req.scenario, use_semantic=True, prefer_sbert=False
+    )
     try:
         agent = get_agent("router")
         agent.set_state(result.agent_state)

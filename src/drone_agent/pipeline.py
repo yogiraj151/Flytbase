@@ -51,13 +51,14 @@ class Pipeline:
         analyzer_mode: str = "rule",
         use_semantic: bool = True,
         db_path: Optional[Path] = None,
+        prefer_sbert: bool = True,
     ) -> None:
         self._analyzer = get_analyzer(analyzer_mode)
         self._tracker = Tracker()
         self._event_logger = EventLogger()
         self._alert_engine = AlertEngine()
         self._storage = Storage(db_path)
-        self._indexer = Indexer(use_semantic=use_semantic)
+        self._indexer = Indexer(use_semantic=use_semantic, prefer_sbert=prefer_sbert)
         self._context = ContextManager()
         self._ingestion = Ingestion()
 

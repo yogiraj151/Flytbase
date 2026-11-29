@@ -9,6 +9,7 @@ The test suite uses `pytest` and validates every stage of the pipeline independe
 - **Alert Engine**: `NIGHT_PERSON` (triggers at `00:01`, silent at `12:00`), `LOITERING` (silent at `N-1`, triggers once at `N`, no duplicate spam), `RESTRICTED_ZONE`, `UNKNOWN_VEHICLE_NIGHT`, `REPEAT_VISITOR`, and drone safety alerts (`DRONE_LOW_ALTITUDE`, `LOW_BATTERY`, `GPS_JUMP`).
 - **Indexing & Search**: Time-range queries, object/zone filters, semantic similarity search, hybrid search, empty-index safety.
 - **Context, Summarizer & Agent**: 50-frame chunk summarization, 1-sentence summary, timeline generation, offline `RouterAgent` Q&A, conversation memory.
+- **Vercel API**: `/api/run` returns the expected scenario results without initializing the optional sentence-transformer model; hybrid search works without scikit-learn.
 - **Scalability (`--run-slow`)**: 10,000-frame end-to-end pipeline and query latency thresholds.
 
 ---
@@ -20,7 +21,7 @@ Executed command:
 python -m pytest
 ```
 Observed result:
-- **81 passed, 2 skipped in 17.74s** (0 failures, 0 errors).
+- **83 passed, 2 skipped in 29.13s** (0 failures, 0 errors).
 - The 2 skipped tests are `@pytest.mark.slow` 10,000-frame scale tests in [tests/test_scale.py](file:///c:/flytebase/drone-security-agent/tests/test_scale.py), which run when passing `--run-slow`.
 
 ---

@@ -87,7 +87,7 @@ drone-security-agent/
 │   ├── run_demo.py               # End-to-end console demo
 │   ├── benchmark_scale.py        # 1k / 5k / 10k frame throughput & latency benchmark
 │   └── compare_experiments.py    # Extraction, search P@5, dedup, throughput experiments
-├── tests/                        # 83 pytest tests (81 unit/integration + 2 slow scale tests)
+├── tests/                        # 85 pytest tests (83 unit/integration + 2 slow scale tests)
 └── docs/
     ├── 01_feature_spec.md
     ├── 02_architecture.md
@@ -129,12 +129,15 @@ streamlit run app.py
 ```
 > **Deploying to Streamlit Community Cloud:** Push this repo to GitHub, go to [share.streamlit.io](https://share.streamlit.io), select the repo, set main file path to `app.py`, and deploy. That gives you a public URL for the **Deployed Assignment Link**.
 
-### 2. End-to-End Console Demo
+### 2. Vercel Dashboard
+For Vercel, import the `drone-security-agent` repository (or set its project root to this directory) and deploy with the included `vercel.json`. The API uses the lightweight TF-IDF index rather than downloading a sentence-transformer model, keeping requests within serverless limits. After deployment, check `/api/health`; the dashboard reports API errors in-page if a request fails.
+
+### 3. End-to-End Console Demo
 ```powershell
 python scripts/run_demo.py
 ```
 
-### 3. CLI Commands
+### 4. CLI Commands
 Set `PYTHONPATH=src` in your terminal session:
 ```powershell
 $env:PYTHONPATH = "src"   # macOS/Linux: export PYTHONPATH=src
