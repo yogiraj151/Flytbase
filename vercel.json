@@ -2,11 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/index.py": {
-      "includeFiles": [
-        "data/scenarios/**/*.json",
-        "config/**/*.yaml",
-        "public/index.html"
-      ],
+      "includeFiles": "{data/scenarios/**/*.json,config/**/*.yaml,public/index.html}",
       "maxDuration": 60
     }
   },
