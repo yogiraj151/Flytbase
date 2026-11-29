@@ -23,3 +23,12 @@ name = "drone-agent"
 version = "0.1.0"
 description = "Drone Security Analyst Agent - FlytBase Assignment"
 requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.110.0",
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0.0",
+]
+
+[tool.vercel]
+entrypoint = "api.index:app"
